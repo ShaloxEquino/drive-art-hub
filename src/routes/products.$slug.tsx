@@ -184,7 +184,7 @@ function ProductPage() {
                   )}
                   {tab === "specs" && (
                     <dl className="grid grid-cols-2 gap-y-3 gap-x-8">
-                      {p.specs.map((s) => (
+                      {p.specs.map((s: { label: string; value: string }) => (
                         <div key={s.label} className="contents">
                           <dt className="text-muted-foreground tracking-widest text-xs uppercase">{s.label}</dt>
                           <dd>{s.value}</dd>
