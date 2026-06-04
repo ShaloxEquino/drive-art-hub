@@ -1,29 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { Hero3D } from "@/components/site/Hero3D";
+import { Showcase } from "@/components/site/Showcase";
+import { Featured } from "@/components/site/Featured";
+import { Stats } from "@/components/site/Stats";
+import { Testimonials } from "@/components/site/Testimonials";
+import { CtaBlock } from "@/components/site/CtaBlock";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Your App" },
-      { name: "description", content: "Replace this with a one-sentence description of your app." },
-      { property: "og:title", content: "Your App" },
-      { property: "og:description", content: "Replace this with a one-sentence description of your app." },
+      { title: "Velocity Posters — Drive Art. Own Speed." },
+      { name: "description", content: "Cinematic, museum-grade automotive posters. Limited drops printed in archival pigment." },
+      { property: "og:title", content: "Velocity Posters — Drive Art. Own Speed." },
+      { property: "og:description", content: "Cinematic, museum-grade automotive posters." },
     ],
   }),
-  component: Index,
+  component: Home,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+function Home() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
+    <>
+      <Hero3D />
+      <Showcase />
+      <Featured />
+      <Stats />
+      <Testimonials />
+      <CtaBlock />
+    </>
   );
 }
