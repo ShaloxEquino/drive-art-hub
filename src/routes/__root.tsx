@@ -62,9 +62,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { title: "Velocity Posters — Drive Art. Own Speed." },
       { name: "description", content: "Cinematic, museum-grade automotive posters. Limited drops printed in archival pigment, shipped worldwide." },
       { property: "og:title", content: "Velocity Posters — Drive Art. Own Speed." },
-      { property: "og:description", content: "Cinematic, museum-grade automotive posters." },
+      { property: "og:description", content: "Cinematic, museum-grade automotive posters. Limited drops printed in archival pigment, shipped worldwide." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Velocity Posters — Drive Art. Own Speed." },
+      { name: "twitter:description", content: "Cinematic, museum-grade automotive posters. Limited drops printed in archival pigment, shipped worldwide." },
     ],
     links: [
       { rel: "stylesheet", href: appCss },
