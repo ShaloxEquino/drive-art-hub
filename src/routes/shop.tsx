@@ -12,6 +12,22 @@ export const Route = createFileRoute("/shop")({
       { name: "description", content: "Browse the full Velocity Posters collection. Filter by brand, style, era, and price." },
       { property: "og:title", content: "Shop — Velocity Posters" },
       { property: "og:description", content: "Browse the full Velocity Posters collection." },
+      { property: "og:url", content: "https://drive-art-hub.lovable.app/shop" },
+    ],
+    links: [
+      { rel: "canonical", href: "https://drive-art-hub.lovable.app/shop" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "CollectionPage",
+          name: "Shop — Velocity Posters",
+          url: "https://drive-art-hub.lovable.app/shop",
+          description: "Browse the full Velocity Posters collection.",
+        }),
+      },
     ],
   }),
   component: ShopPage,

@@ -13,6 +13,26 @@ export const Route = createFileRoute("/")({
       { name: "description", content: "Cinematic, museum-grade automotive posters. Limited drops printed in archival pigment." },
       { property: "og:title", content: "Velocity Posters — Drive Art. Own Speed." },
       { property: "og:description", content: "Cinematic, museum-grade automotive posters." },
+      { property: "og:url", content: "https://drive-art-hub.lovable.app/" },
+    ],
+    links: [
+      { rel: "canonical", href: "https://drive-art-hub.lovable.app/" },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Velocity Posters",
+          url: "https://drive-art-hub.lovable.app",
+          potentialAction: {
+            "@type": "SearchAction",
+            target: "https://drive-art-hub.lovable.app/shop?q={search_term_string}",
+            "query-input": "required name=search_term_string",
+          },
+        }),
+      },
     ],
   }),
   component: Home,
