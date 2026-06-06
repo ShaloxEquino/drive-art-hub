@@ -1,0 +1,15 @@
+# Velocity Posters
+
+> Cinematic, museum-grade AI-generated automotive poster artwork. Limited drops printed in archival pigment, shipped worldwide.
+
+Velocity Posters sells premium automotive wall art featuring Porsche, Audi, BMW, Subaru, Nissan, and other iconic cars. Each poster is printed on 250 gsm archival cotton paper with pigment inks rated to 200 years.
+
+## Pages
+
+- [Home](/): Hero showcase, featured drops, and the brand story.
+- [Shop](/shop): Full catalog with filtering by brand, style, and era.
+
+## Products
+
+- [R8 / Frozen Quattro](/products/r8-frozen-quattro): Audi R8 V10 cinematic poster.
+- [M4 / Apex](/products/m4-apex): BMW M4 editorial print.

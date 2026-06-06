@@ -59,14 +59,21 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { name: "theme-color", content: "#050505" },
-      { title: "Velocity Posters — Drive Art. Own Speed." },
-      { name: "description", content: "Cinematic, museum-grade automotive posters. Limited drops printed in archival pigment, shipped worldwide." },
-      { property: "og:title", content: "Velocity Posters — Drive Art. Own Speed." },
-      { property: "og:description", content: "Cinematic, museum-grade automotive posters. Limited drops printed in archival pigment, shipped worldwide." },
+      { property: "og:site_name", content: "Velocity Posters" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:title", content: "Velocity Posters — Drive Art. Own Speed." },
-      { name: "twitter:description", content: "Cinematic, museum-grade automotive posters. Limited drops printed in archival pigment, shipped worldwide." },
+    ],
+    scripts: [
+      {
+        type: "application/ld+json",
+        children: JSON.stringify({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Velocity Posters",
+          url: "https://drive-art-hub.lovable.app",
+          description: "Cinematic, museum-grade automotive posters. Limited drops printed in archival pigment.",
+        }),
+      },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

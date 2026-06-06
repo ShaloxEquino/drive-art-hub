@@ -14,18 +14,43 @@ export const Route = createFileRoute("/products/$slug")({
     if (!p) throw notFound();
     return p;
   },
-  head: ({ loaderData }) => ({
-    meta: loaderData
-      ? [
-          { title: `${loaderData.title} — Velocity Posters` },
-          { name: "description", content: loaderData.blurb },
-          { property: "og:title", content: `${loaderData.title} — Velocity Posters` },
-          { property: "og:description", content: loaderData.blurb },
-          { property: "og:image", content: loaderData.image },
-          { name: "twitter:image", content: loaderData.image },
-        ]
-      : [],
-  }),
+  head: ({ loaderData, params }) => {
+    if (!loaderData) return { meta: [] };
+    const url = `https://drive-art-hub.lovable.app/products/${params.slug}`;
+    return {
+      meta: [
+        { title: `${loaderData.title} — Velocity Posters` },
+        { name: "description", content: loaderData.blurb },
+        { property: "og:title", content: `${loaderData.title} — Velocity Posters` },
+        { property: "og:description", content: loaderData.blurb },
+        { property: "og:image", content: loaderData.image },
+        { property: "og:url", content: url },
+        { property: "og:type", content: "product" },
+        { name: "twitter:image", content: loaderData.image },
+      ],
+      links: [{ rel: "canonical", href: url }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify({
+            "@context": "https://schema.org",
+            "@type": "Product",
+            name: loaderData.title,
+            image: loaderData.image,
+            description: loaderData.blurb,
+            brand: { "@type": "Brand", name: loaderData.brand },
+            offers: {
+              "@type": "Offer",
+              price: loaderData.price,
+              priceCurrency: "USD",
+              availability: "https://schema.org/InStock",
+              url,
+            },
+          }),
+        },
+      ],
+    };
+  },
   component: ProductPage,
   notFoundComponent: () => (
     <div className="min-h-screen grid place-items-center">
