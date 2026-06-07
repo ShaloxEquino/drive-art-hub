@@ -8,6 +8,16 @@ import v10 from "@/assets/posters/Prompt_A_professional_16_9_minimalist_20260604
 import r34 from "@/assets/posters/Prompt_A_professional_16_9minimalist_automotive_202606042107.asset.json";
 import m5 from "@/assets/posters/Prompt_A_professional_24x36_minimalist_202606042108.asset.json";
 import v60 from "@/assets/posters/Volvo_V60_Polestar.asset.json";
+import m8 from "@/assets/posters/BMW_M5.asset.json";
+import f812 from "@/assets/posters/Ferrari_812_Competizione_Prompt_A_202606042209_1.asset.json";
+import focusRs from "@/assets/posters/Ford_Focus_RS_MK3_Prompt_202606042206.asset.json";
+import sterratoSnow from "@/assets/posters/Lamborghini_Hurac__n_Sterrato.asset.json";
+import sterratoDesert from "@/assets/posters/Lamborghini_Hurac__n_Sterrato_des_202606042107.asset.json";
+import defender from "@/assets/posters/Land_Rover_Defender_110.asset.json";
+import mclaren from "@/assets/posters/McLaren_765LT.asset.json";
+import evo9 from "@/assets/posters/Mitsubishi_Lancer_Evolution_IX.asset.json";
+import supra from "@/assets/posters/mk4.asset.json";
+import gtrNismo from "@/assets/posters/Nissan_GT-R_R35_Nismo.asset.json";
 
 export type Product = {
   id: string;
@@ -155,6 +165,136 @@ export const products: Product[] = [
       { label: "Power", value: "267 HP" },
       { label: "0–100 KM/H", value: "4.8 seconds" },
       { label: "Drive", value: "AWD" },
+    ],
+  },
+  {
+    id: "p-m8", slug: "m8-glacier",
+    title: "M8 / Glacier", model: "M8 Competition", brand: "BMW",
+    era: "Modern", style: "Cinematic", palette: "Ice Blue",
+    price: 55, image: m8.url, featured: true,
+    blurb: "Matte Performance-Blue against a thousand-year glacier. Twin-turbo silence.",
+    specs: [
+      { label: "Engine", value: "4.4L Twin-Turbo V8" },
+      { label: "Power", value: "625 HP / 460 kW" },
+      { label: "0–100 KM/H", value: "3.2 seconds" },
+      { label: "Drive", value: "M xDrive" },
+    ],
+  },
+  {
+    id: "p-f812", slug: "812-competizione-canyon",
+    title: "V12 / Canyon", model: "812 Competizione", brand: "Ferrari",
+    era: "Modern", style: "Editorial", palette: "Rosso",
+    price: 65, image: f812.url, featured: true, limited: true,
+    blurb: "Naturally aspirated V12 against ancient sandstone. 9,500 RPM redline.",
+    specs: [
+      { label: "Engine", value: "6.5L NA V12" },
+      { label: "Power", value: "830 CV @ 9,250 RPM" },
+      { label: "0–100 KM/H", value: "2.85 seconds" },
+      { label: "Production", value: "812 Units" },
+    ],
+  },
+  {
+    id: "p-focus-rs", slug: "focus-rs-ice",
+    title: "RS / Ice Circuit", model: "Focus RS MK3", brand: "Ford",
+    era: "Modern", style: "Brutalist", palette: "Nitrous Blue",
+    price: 45, image: focusRs.url,
+    blurb: "Nitrous Blue cracking the ice. Ford Performance AWD, drift mode armed.",
+    specs: [
+      { label: "Engine", value: "2.3L EcoBoost I4" },
+      { label: "Power", value: "350 HP / 350 lb-ft" },
+      { label: "0–100 KM/H", value: "4.7 seconds" },
+      { label: "Drive", value: "Ford Performance AWD" },
+    ],
+  },
+  {
+    id: "p-sterrato-snow", slug: "sterrato-snow",
+    title: "V10 / Snow Drift", model: "Huracán Sterrato", brand: "Lamborghini",
+    era: "Modern", style: "Off-Road", palette: "Verde Pino",
+    price: 55, image: sterratoSnow.url, limited: true,
+    blurb: "Verde matte through alpine pine. All-terrain tires in fresh powder.",
+    specs: [
+      { label: "Engine", value: "5.2L V10 Aspirato" },
+      { label: "Power", value: "610 CV (449 kW)" },
+      { label: "Torque", value: "560 Nm" },
+      { label: "Drive", value: "AWD" },
+    ],
+  },
+  {
+    id: "p-sterrato-desert", slug: "sterrato-desert",
+    title: "V10 / Desert", model: "Huracán Sterrato", brand: "Lamborghini",
+    era: "Modern", style: "Off-Road", palette: "Dune",
+    price: 55, image: sterratoDesert.url,
+    blurb: "Golden hour over the dunes. Five point two liters of dust and disbelief.",
+    specs: [
+      { label: "Engine", value: "5.2L V10" },
+      { label: "Power", value: "610 CV @ 8,000 RPM" },
+      { label: "0–100 KM/H", value: "3.4 seconds" },
+      { label: "Top Speed", value: "260 km/h" },
+    ],
+  },
+  {
+    id: "p-defender", slug: "defender-110-rainforest",
+    title: "D110 / Rainforest", model: "Defender 110", brand: "Land Rover",
+    era: "Modern", style: "Editorial", palette: "Tasman Blue",
+    price: 49, image: defender.url, featured: true,
+    blurb: "Tasman Blue, ferns, rain. 900mm wading and nowhere to be.",
+    specs: [
+      { label: "Engine", value: "P300 / D250 / P400 / P525" },
+      { label: "Gearbox", value: "8-Speed Automatic" },
+      { label: "Wading Depth", value: "900 mm" },
+      { label: "Drive", value: "All-Wheel Drive" },
+    ],
+  },
+  {
+    id: "p-765lt", slug: "765lt-dusk",
+    title: "765LT / Dusk", model: "765LT", brand: "McLaren",
+    era: "Modern", style: "Cinematic", palette: "Lantana Purple",
+    price: 59, image: mclaren.url, featured: true, limited: true,
+    blurb: "Lantana Purple against a Mojave sunset. Carbon Monocage II-S, 1,229 kg.",
+    specs: [
+      { label: "Engine", value: "4.0L Twin-Turbo V8" },
+      { label: "Power", value: "755 BHP (765 PS)" },
+      { label: "0–100 KM/H", value: "2.7 seconds" },
+      { label: "Dry Weight", value: "1,229 kg" },
+    ],
+  },
+  {
+    id: "p-evo9", slug: "evo-ix-autumn",
+    title: "EVO 9 / Autumn Run", model: "Lancer Evolution IX", brand: "Mitsubishi",
+    era: "Classic", style: "JDM", palette: "Rally Red",
+    price: 45, image: evo9.url,
+    blurb: "4G63T at full song through aspen leaves. Rally spec, road legal.",
+    specs: [
+      { label: "Engine", value: "2.0L 4G63T MIVEC I4" },
+      { label: "Power", value: "286 HP @ 6,500 RPM" },
+      { label: "Transmission", value: "6-Speed Manual" },
+      { label: "Drive", value: "S-AWC" },
+    ],
+  },
+  {
+    id: "p-supra-mk4", slug: "supra-mk4-wisteria",
+    title: "SUPRA / Wisteria", model: "Supra MK4 (A80)", brand: "Toyota",
+    era: "Classic", style: "JDM", palette: "Wisteria",
+    price: 49, image: supra.url, featured: true,
+    blurb: "JZA80 silver on a stone bridge, wisteria overhead. The 2JZ-GTE lives.",
+    specs: [
+      { label: "Engine", value: "2JZ-GTE 3.0L Twin-Turbo I6" },
+      { label: "Power", value: "320 HP @ 5,600 RPM" },
+      { label: "Transmission", value: "Getrag 6-Speed (V160)" },
+      { label: "Chassis", value: "A80" },
+    ],
+  },
+  {
+    id: "p-gtr-nismo", slug: "gtr-r35-nismo-alps",
+    title: "GT-R / Alps", model: "GT-R R35 Nismo", brand: "Nissan",
+    era: "Modern", style: "Brutalist", palette: "Pearl White",
+    price: 55, image: gtrNismo.url,
+    blurb: "Pearl white perched above the Alps. NISMO-tuned VR38DETT, carbon aero.",
+    specs: [
+      { label: "Engine", value: "3.8L Twin-Turbo V6" },
+      { label: "Power", value: "600 HP @ 6,800 RPM" },
+      { label: "0–60 MPH", value: "2.7 seconds" },
+      { label: "Drive", value: "6-Speed DCT AWD" },
     ],
   },
 ];
