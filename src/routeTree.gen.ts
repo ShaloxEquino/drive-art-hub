@@ -13,6 +13,7 @@ import { Route as SitemapDotxmlRouteImport } from './routes/sitemap[.]xml'
 import { Route as ShopRouteImport } from './routes/shop'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ProductsSlugRouteImport } from './routes/products.$slug'
+import { Route as BlogFramingAutomotiveArtGuideRouteImport } from './routes/blog.framing-automotive-art-guide'
 
 const SitemapDotxmlRoute = SitemapDotxmlRouteImport.update({
   id: '/sitemap.xml',
@@ -34,17 +35,25 @@ const ProductsSlugRoute = ProductsSlugRouteImport.update({
   path: '/products/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
+const BlogFramingAutomotiveArtGuideRoute =
+  BlogFramingAutomotiveArtGuideRouteImport.update({
+    id: '/blog/framing-automotive-art-guide',
+    path: '/blog/framing-automotive-art-guide',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/blog/framing-automotive-art-guide': typeof BlogFramingAutomotiveArtGuideRoute
   '/products/$slug': typeof ProductsSlugRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/blog/framing-automotive-art-guide': typeof BlogFramingAutomotiveArtGuideRoute
   '/products/$slug': typeof ProductsSlugRoute
 }
 export interface FileRoutesById {
@@ -52,20 +61,38 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/shop': typeof ShopRoute
   '/sitemap.xml': typeof SitemapDotxmlRoute
+  '/blog/framing-automotive-art-guide': typeof BlogFramingAutomotiveArtGuideRoute
   '/products/$slug': typeof ProductsSlugRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/shop' | '/sitemap.xml' | '/products/$slug'
+  fullPaths:
+    | '/'
+    | '/shop'
+    | '/sitemap.xml'
+    | '/blog/framing-automotive-art-guide'
+    | '/products/$slug'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/shop' | '/sitemap.xml' | '/products/$slug'
-  id: '__root__' | '/' | '/shop' | '/sitemap.xml' | '/products/$slug'
+  to:
+    | '/'
+    | '/shop'
+    | '/sitemap.xml'
+    | '/blog/framing-automotive-art-guide'
+    | '/products/$slug'
+  id:
+    | '__root__'
+    | '/'
+    | '/shop'
+    | '/sitemap.xml'
+    | '/blog/framing-automotive-art-guide'
+    | '/products/$slug'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ShopRoute: typeof ShopRoute
   SitemapDotxmlRoute: typeof SitemapDotxmlRoute
+  BlogFramingAutomotiveArtGuideRoute: typeof BlogFramingAutomotiveArtGuideRoute
   ProductsSlugRoute: typeof ProductsSlugRoute
 }
 
@@ -99,6 +126,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProductsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/blog/framing-automotive-art-guide': {
+      id: '/blog/framing-automotive-art-guide'
+      path: '/blog/framing-automotive-art-guide'
+      fullPath: '/blog/framing-automotive-art-guide'
+      preLoaderRoute: typeof BlogFramingAutomotiveArtGuideRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -106,6 +140,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ShopRoute: ShopRoute,
   SitemapDotxmlRoute: SitemapDotxmlRoute,
+  BlogFramingAutomotiveArtGuideRoute: BlogFramingAutomotiveArtGuideRoute,
   ProductsSlugRoute: ProductsSlugRoute,
 }
 export const routeTree = rootRouteImport
