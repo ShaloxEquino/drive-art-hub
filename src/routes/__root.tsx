@@ -62,6 +62,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { property: "og:site_name", content: "Velocity Posters" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "google-site-verification", content: "WQ28eY5baKp0BcNZwtdhTRVv4zqbYjtKCKSGT4ZK0IY" },
     ],
     scripts: [
       {
