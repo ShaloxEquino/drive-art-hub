@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { products } from "@/lib/products";
+import { bdt, SIZES } from "@/lib/currency";
 
 export function Showcase() {
   const sectionRef = useRef<HTMLDivElement>(null);
@@ -62,7 +63,7 @@ export function Showcase() {
                 </div>
                 <div className="text-right">
                   <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground">From</div>
-                  <div className="font-display text-3xl">${p.price}</div>
+                  <div className="font-display text-3xl">{bdt(SIZES[0].price)}</div>
                 </div>
               </div>
             </Link>

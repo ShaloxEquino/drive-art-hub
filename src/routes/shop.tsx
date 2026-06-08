@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { Heart, Search } from "lucide-react";
 import { products } from "@/lib/products";
 import { useWishlist } from "@/lib/store";
+import { bdt, SIZES } from "@/lib/currency";
 
 export const Route = createFileRoute("/shop")({
   head: () => ({
@@ -119,7 +120,7 @@ function ShopPage() {
                     <div className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground">{p.brand}</div>
                     <div className="font-display text-2xl mt-0.5 leading-none truncate">{p.title}</div>
                   </div>
-                  <div className="font-display text-xl shrink-0">${p.price}</div>
+                  <div className="font-display text-xl shrink-0">{bdt(SIZES[0].price)}<span className="text-[10px] text-muted-foreground tracking-widest ml-1">+</span></div>
                 </div>
               </Link>
             </motion.div>

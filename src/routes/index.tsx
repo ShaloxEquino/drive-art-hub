@@ -3,7 +3,6 @@ import { Hero3D } from "@/components/site/Hero3D";
 import { Showcase } from "@/components/site/Showcase";
 import { Featured } from "@/components/site/Featured";
 import { Stats } from "@/components/site/Stats";
-import { Testimonials } from "@/components/site/Testimonials";
 import { CtaBlock } from "@/components/site/CtaBlock";
 
 export const Route = createFileRoute("/")({
@@ -45,7 +44,6 @@ function Home() {
       <Showcase />
       <Featured />
       <Stats />
-      <Testimonials />
       <CtaBlock />
     </>
   );
