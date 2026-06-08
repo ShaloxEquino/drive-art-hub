@@ -63,7 +63,7 @@ export function Showcase() {
                 </div>
                 <div className="text-right">
                   <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground">From</div>
-                  <div className="font-display text-3xl">${p.price}</div>
+                  <div className="font-display text-3xl">{bdt(SIZES[0].price)}</div>
                 </div>
               </div>
             </Link>
