@@ -201,16 +201,45 @@ function ProductPage() {
               <div className="mt-2 text-sm text-muted-foreground tracking-widest">{p.model}</div>
               <p className="mt-6 text-lg leading-relaxed text-foreground/85 max-w-lg">{p.blurb}</p>
 
+              {/* size selector */}
+              <div className="mt-8">
+                <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground mb-3">Choose your size</div>
+                <div className="grid grid-cols-3 gap-2">
+                  {SIZES.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      onClick={() => setSizeId(s.id)}
+                      className={`text-left rounded-xl border p-3 transition ${
+                        sizeId === s.id
+                          ? "border-[var(--violet-glow)] bg-[var(--violet)]/10"
+                          : "border-white/10 hover:border-white/30"
+                      }`}
+                    >
+                      <div className="text-[10px] tracking-[0.2em] uppercase text-muted-foreground">
+                        {s.orientation}{s.framed ? " · Framed" : " · Unframed"}
+                      </div>
+                      <div className="font-display text-base mt-1 leading-tight">{s.label}</div>
+                      <div className="mt-1 text-sm">{bdt(s.price)}</div>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
               <div className="mt-8 flex items-end gap-6">
-                <div className="font-display text-5xl">${p.price}</div>
+                <div className="font-display text-5xl">{bdt(selectedSize.price)}</div>
                 <div className="pb-2 text-xs text-muted-foreground tracking-widest">
-                  Free worldwide shipping over $80
+                  Free shipping over ৳3,000 · Earn {Math.floor(selectedSize.price / 100) * 10} pts
                 </div>
               </div>
 
               <div className="mt-8 flex flex-wrap gap-3">
-                <button className="inline-flex items-center gap-3 bg-[var(--violet)] hover:bg-[var(--violet-glow)] transition text-white px-8 py-4 rounded-full text-sm tracking-[0.2em] uppercase">
-                  <ShoppingBag className="size-4" /> Add to cart
+                <button
+                  onClick={addToCart}
+                  disabled={adding}
+                  className="inline-flex items-center gap-3 bg-[var(--violet)] hover:bg-[var(--violet-glow)] disabled:opacity-60 transition text-white px-8 py-4 rounded-full text-sm tracking-[0.2em] uppercase"
+                >
+                  {added ? <><Check className="size-4" /> Added</> : <><ShoppingBag className="size-4" /> Add to cart</>}
                 </button>
                 <button className="inline-flex items-center gap-3 bg-foreground text-background hover:bg-[var(--violet-glow)] hover:text-white transition px-8 py-4 rounded-full text-sm tracking-[0.2em] uppercase">
                   Buy now
@@ -225,11 +254,16 @@ function ProductPage() {
                   <Heart className="size-4" fill={wishlist.has(p.id) ? "currentColor" : "none"} />
                 </button>
               </div>
+              {user && profile && (
+                <div className="mt-3 text-xs text-muted-foreground tracking-widest">
+                  Your loyalty balance: <span className="text-[var(--violet-glow)]">{profile.loyaltyPoints} pts</span>
+                </div>
+              )}
 
               {/* tabs */}
               <div className="mt-12 border-t border-white/5 pt-6">
                 <div className="flex gap-6 text-xs tracking-[0.3em] uppercase">
-                  {(["desc", "specs", "reviews", "faq"] as const).map((k) => (
+                  {(["desc", "specs", "faq"] as const).map((k) => (
                     <button
                       key={k}
                       onClick={() => setTab(k)}
@@ -237,7 +271,7 @@ function ProductPage() {
                         tab === k ? "border-[var(--violet-glow)] text-foreground" : "border-transparent text-muted-foreground hover:text-foreground"
                       }`}
                     >
-                      {k === "desc" ? "Description" : k === "specs" ? "Specs" : k === "reviews" ? "Reviews" : "FAQ"}
+                      {k === "desc" ? "Description" : k === "specs" ? "Specs" : "FAQ"}
                     </button>
                   ))}
                 </div>
@@ -246,7 +280,6 @@ function ProductPage() {
                     <p>
                       Printed on 250 gsm archival cotton paper with pigment inks rated to 200 years.
                       Each piece is hand-inspected, numbered, and shipped in a custom protective sleeve.
-                      Available as a digital download after purchase.
                     </p>
                   )}
                   {tab === "specs" && (
@@ -259,28 +292,19 @@ function ProductPage() {
                       ))}
                     </dl>
                   )}
-                  {tab === "reviews" && (
-                    <div className="space-y-4">
-                      <div className="glass rounded-xl p-4">
-                        <div className="text-[var(--violet-glow)]">★★★★★</div>
-                        <p className="mt-2">"Print quality is borderline absurd. Framed and mounted same week."</p>
-                        <div className="text-xs text-muted-foreground mt-2">Marcus L. · verified buyer</div>
-                      </div>
-                      <div className="glass rounded-xl p-4">
-                        <div className="text-[var(--violet-glow)]">★★★★★</div>
-                        <p className="mt-2">"Cinematic in person. Photos don't do it justice."</p>
-                        <div className="text-xs text-muted-foreground mt-2">Priya N.</div>
-                      </div>
-                    </div>
-                  )}
                   {tab === "faq" && (
                     <ul className="space-y-3">
-                      <li><strong>Shipping?</strong> Worldwide via DHL Express. 3–6 business days.</li>
+                      <li><strong>Shipping?</strong> Within Bangladesh 1–3 days. International 5–10 days.</li>
                       <li><strong>Returns?</strong> 30 days, no questions, no fees.</li>
-                      <li><strong>Frame?</strong> Sold unframed. Frame mockups shown for reference.</li>
+                      <li><strong>Frame?</strong> Medium size ships framed. Small and Large are unframed.</li>
                     </ul>
                   )}
                 </div>
+              </div>
+
+              {/* honest ratings */}
+              <div className="mt-10">
+                <RatingForm productId={p.id} productTitle={p.title} />
               </div>
             </motion.div>
           </div>
@@ -306,7 +330,7 @@ function ProductPage() {
                     <div className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground">{r.brand}</div>
                     <div className="font-display text-xl mt-0.5 leading-none">{r.title}</div>
                   </div>
-                  <div className="font-display text-lg">${r.price}</div>
+                  <div className="font-display text-lg">{bdt(SIZES[0].price)}<span className="text-[10px] text-muted-foreground tracking-widest ml-0.5">+</span></div>
                 </div>
               </Link>
             ))}
