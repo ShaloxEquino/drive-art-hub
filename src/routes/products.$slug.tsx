@@ -4,9 +4,14 @@ import { Environment, OrbitControls } from "@react-three/drei";
 import { Suspense, useRef, useState } from "react";
 import * as THREE from "three";
 import { motion } from "framer-motion";
-import { Heart, ShoppingBag, ArrowLeft } from "lucide-react";
+import { Heart, ShoppingBag, ArrowLeft, Check } from "lucide-react";
 import { getProduct, products } from "@/lib/products";
 import { useWishlist } from "@/lib/store";
+import { bdt, SIZES, type SizeId } from "@/lib/currency";
+import { RatingForm } from "@/components/site/RatingForm";
+import { useAuth } from "@/lib/auth-context";
+import { doc, increment, updateDoc } from "firebase/firestore";
+import { getFirebase } from "@/lib/firebase";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
@@ -112,10 +117,47 @@ function FramedPoster({ imageUrl }: { imageUrl: string }) {
 function ProductPage() {
   const p = Route.useLoaderData();
   const wishlist = useWishlist();
-  const [tab, setTab] = useState<"desc" | "specs" | "reviews" | "faq">("desc");
+  const { user, profile } = useAuth();
+  const [tab, setTab] = useState<"desc" | "specs" | "faq">("desc");
+  const [sizeId, setSizeId] = useState<SizeId>("medium");
+  const [adding, setAdding] = useState(false);
+  const [added, setAdded] = useState(false);
+  const selectedSize = SIZES.find((s) => s.id === sizeId)!;
   const related = products.filter((x) => x.id !== p.id && x.brand === p.brand).slice(0, 4);
   const moreRelated = products.filter((x) => x.id !== p.id).slice(0, 4);
   const rel = related.length >= 3 ? related : moreRelated;
+
+  async function addToCart() {
+    setAdding(true);
+    try {
+      if (user) {
+        // earn 10 points per ৳100 spent
+        const points = Math.floor(selectedSize.price / 100) * 10;
+        const { db } = getFirebase();
+        await updateDoc(doc(db, "users", user.uid), { loyaltyPoints: increment(points) });
+        // log order intent for later Excel sync
+        await import("firebase/firestore").then(({ addDoc, collection, serverTimestamp }) =>
+          addDoc(collection(db, "orders"), {
+            userId: user.uid,
+            userEmail: user.email,
+            productId: p.id,
+            productTitle: p.title,
+            size: selectedSize.id,
+            sizeLabel: selectedSize.label,
+            price: selectedSize.price,
+            currency: "BDT",
+            pointsEarned: points,
+            status: "cart",
+            createdAt: serverTimestamp(),
+          }),
+        );
+      }
+      setAdded(true);
+      setTimeout(() => setAdded(false), 2500);
+    } finally {
+      setAdding(false);
+    }
+  }
 
   return (
     <div className="pt-28 pb-24">
