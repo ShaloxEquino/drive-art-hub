@@ -3,6 +3,7 @@ import { Link } from "@tanstack/react-router";
 import { Heart, Eye } from "lucide-react";
 import { featured } from "@/lib/products";
 import { useWishlist } from "@/lib/store";
+import { bdt, SIZES } from "@/lib/currency";
 
 export function Featured() {
   const items = featured().slice(0, 6);
@@ -79,7 +80,8 @@ export function Featured() {
                     <div className="font-display text-2xl mt-1 leading-none">{p.title}</div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="font-display text-2xl">${p.price}</div>
+                    <div className="text-[10px] tracking-[0.3em] uppercase text-muted-foreground">From</div>
+                    <div className="font-display text-2xl">{bdt(SIZES[0].price)}</div>
                     <button className="mt-1 text-[10px] tracking-[0.3em] uppercase text-[var(--violet-glow)] hover:underline">
                       Add to cart
                     </button>

@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Link } from "@tanstack/react-router";
 import { products } from "@/lib/products";
+import { bdt, SIZES } from "@/lib/currency";
 
 export function Showcase() {
   const sectionRef = useRef<HTMLDivElement>(null);
