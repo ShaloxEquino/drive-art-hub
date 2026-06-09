@@ -4,7 +4,7 @@ import { Environment, OrbitControls } from "@react-three/drei";
 import { Suspense, useRef, useState } from "react";
 import * as THREE from "three";
 import { motion } from "framer-motion";
-import { Heart, ShoppingBag, ArrowLeft, Check } from "lucide-react";
+import { Heart, ShoppingBag, ArrowLeft, Check, Download } from "lucide-react";
 import { getProduct, products } from "@/lib/products";
 import { useWishlist } from "@/lib/store";
 import { bdt, SIZES, type SizeId } from "@/lib/currency";
@@ -14,6 +14,7 @@ import { doc, increment, updateDoc } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { useServerFn } from "@tanstack/react-start";
 import { syncOrderToExcel } from "@/lib/excel-sync.functions";
+import { sendOrderConfirmation } from "@/lib/email.functions";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
@@ -69,7 +70,15 @@ export const Route = createFileRoute("/products/$slug")({
   ),
 });
 
-function FramedPoster({ imageUrl }: { imageUrl: string }) {
+function FramedPoster({
+  imageUrl,
+  orientation,
+  framed,
+}: {
+  imageUrl: string;
+  orientation: "portrait" | "landscape";
+  framed: boolean;
+}) {
   const tex = useLoader(THREE.TextureLoader, imageUrl);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -80,20 +89,25 @@ function FramedPoster({ imageUrl }: { imageUrl: string }) {
     grp.current.rotation.x = Math.sin(t * 0.3) * 0.05;
   });
 
-  // Aspect determined by texture
-  const w = 2.2;
-  const h = tex.image ? (tex.image.height / tex.image.width) * w : w * 1.4;
+  // Aspect strictly determined by the chosen size, not the source texture.
+  const portraitAspect = 12 / 18; // small/medium
+  const landscapeAspect = 36 / 24; // large
+  const isPortrait = orientation === "portrait";
+  const h = isPortrait ? 2.6 : 1.6;
+  const w = isPortrait ? h * portraitAspect : h * landscapeAspect;
+  const frameThickness = framed ? 0.18 : 0.04;
+  const matInset = framed ? 0.06 : 0.02;
 
   return (
     <group ref={grp}>
       {/* outer frame */}
       <mesh position={[0, 0, -0.04]}>
-        <boxGeometry args={[w + 0.18, h + 0.18, 0.08]} />
-        <meshStandardMaterial color="#0a0a0a" metalness={0.9} roughness={0.25} />
+        <boxGeometry args={[w + frameThickness, h + frameThickness, 0.08]} />
+        <meshStandardMaterial color={framed ? "#0a0a0a" : "#1a1a1a"} metalness={framed ? 0.9 : 0.3} roughness={framed ? 0.25 : 0.6} />
       </mesh>
       {/* mat */}
       <mesh position={[0, 0, 0]}>
-        <boxGeometry args={[w + 0.06, h + 0.06, 0.01]} />
+        <boxGeometry args={[w + matInset, h + matInset, 0.01]} />
         <meshStandardMaterial color="#161616" />
       </mesh>
       {/* poster face */}
@@ -101,17 +115,18 @@ function FramedPoster({ imageUrl }: { imageUrl: string }) {
         <planeGeometry args={[w, h]} />
         <meshStandardMaterial map={tex} roughness={0.55} metalness={0} />
       </mesh>
-      {/* subtle glass sheen */}
-      <mesh position={[0, 0, 0.02]}>
-        <planeGeometry args={[w, h]} />
-        <meshPhysicalMaterial
-          transparent
-          opacity={0.06}
-          roughness={0}
-          transmission={0.9}
-          thickness={0.05}
-        />
-      </mesh>
+      {framed && (
+        <mesh position={[0, 0, 0.02]}>
+          <planeGeometry args={[w, h]} />
+          <meshPhysicalMaterial
+            transparent
+            opacity={0.06}
+            roughness={0}
+            transmission={0.9}
+            thickness={0.05}
+          />
+        </mesh>
+      )}
     </group>
   );
 }
