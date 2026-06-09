@@ -4,7 +4,7 @@ import { Environment, OrbitControls } from "@react-three/drei";
 import { Suspense, useRef, useState } from "react";
 import * as THREE from "three";
 import { motion } from "framer-motion";
-import { Heart, ShoppingBag, ArrowLeft, Check } from "lucide-react";
+import { Heart, ShoppingBag, ArrowLeft, Check, Download } from "lucide-react";
 import { getProduct, products } from "@/lib/products";
 import { useWishlist } from "@/lib/store";
 import { bdt, SIZES, type SizeId } from "@/lib/currency";
@@ -14,6 +14,7 @@ import { doc, increment, updateDoc } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { useServerFn } from "@tanstack/react-start";
 import { syncOrderToExcel } from "@/lib/excel-sync.functions";
+import { sendOrderConfirmation } from "@/lib/email.functions";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
@@ -69,7 +70,15 @@ export const Route = createFileRoute("/products/$slug")({
   ),
 });
 
-function FramedPoster({ imageUrl }: { imageUrl: string }) {
+function FramedPoster({
+  imageUrl,
+  orientation,
+  framed,
+}: {
+  imageUrl: string;
+  orientation: "portrait" | "landscape";
+  framed: boolean;
+}) {
   const tex = useLoader(THREE.TextureLoader, imageUrl);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
@@ -80,20 +89,25 @@ function FramedPoster({ imageUrl }: { imageUrl: string }) {
     grp.current.rotation.x = Math.sin(t * 0.3) * 0.05;
   });
 
-  // Aspect determined by texture
-  const w = 2.2;
-  const h = tex.image ? (tex.image.height / tex.image.width) * w : w * 1.4;
+  // Aspect strictly determined by the chosen size, not the source texture.
+  const portraitAspect = 12 / 18; // small/medium
+  const landscapeAspect = 36 / 24; // large
+  const isPortrait = orientation === "portrait";
+  const h = isPortrait ? 2.6 : 1.6;
+  const w = isPortrait ? h * portraitAspect : h * landscapeAspect;
+  const frameThickness = framed ? 0.18 : 0.04;
+  const matInset = framed ? 0.06 : 0.02;
 
   return (
     <group ref={grp}>
       {/* outer frame */}
       <mesh position={[0, 0, -0.04]}>
-        <boxGeometry args={[w + 0.18, h + 0.18, 0.08]} />
-        <meshStandardMaterial color="#0a0a0a" metalness={0.9} roughness={0.25} />
+        <boxGeometry args={[w + frameThickness, h + frameThickness, 0.08]} />
+        <meshStandardMaterial color={framed ? "#0a0a0a" : "#1a1a1a"} metalness={framed ? 0.9 : 0.3} roughness={framed ? 0.25 : 0.6} />
       </mesh>
       {/* mat */}
       <mesh position={[0, 0, 0]}>
-        <boxGeometry args={[w + 0.06, h + 0.06, 0.01]} />
+        <boxGeometry args={[w + matInset, h + matInset, 0.01]} />
         <meshStandardMaterial color="#161616" />
       </mesh>
       {/* poster face */}
@@ -101,17 +115,18 @@ function FramedPoster({ imageUrl }: { imageUrl: string }) {
         <planeGeometry args={[w, h]} />
         <meshStandardMaterial map={tex} roughness={0.55} metalness={0} />
       </mesh>
-      {/* subtle glass sheen */}
-      <mesh position={[0, 0, 0.02]}>
-        <planeGeometry args={[w, h]} />
-        <meshPhysicalMaterial
-          transparent
-          opacity={0.06}
-          roughness={0}
-          transmission={0.9}
-          thickness={0.05}
-        />
-      </mesh>
+      {framed && (
+        <mesh position={[0, 0, 0.02]}>
+          <planeGeometry args={[w, h]} />
+          <meshPhysicalMaterial
+            transparent
+            opacity={0.06}
+            roughness={0}
+            transmission={0.9}
+            thickness={0.05}
+          />
+        </mesh>
+      )}
     </group>
   );
 }
@@ -130,6 +145,22 @@ function ProductPage() {
   const rel = related.length >= 3 ? related : moreRelated;
 
   const syncOrder = useServerFn(syncOrderToExcel);
+  const sendEmail = useServerFn(sendOrderConfirmation);
+  const [lastOrderId, setLastOrderId] = useState<string | null>(null);
+
+  function downloadInvoice(orderId: string) {
+    const date = new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" });
+    const points = Math.floor(selectedSize.price / 100) * 10;
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${orderId}</title>
+<style>body{font-family:Arial;background:#fff;color:#111;padding:32px}.w{max-width:640px;margin:0 auto;border:1px solid #eee;border-radius:12px;overflow:hidden}.h{background:#0f0f12;color:#fff;padding:24px 28px;letter-spacing:.3em}.m{padding:20px 28px;border-bottom:1px solid #eee;font-size:13px}.r{display:flex;justify-content:space-between;padding:4px 0}table{width:100%;border-collapse:collapse}th,td{padding:14px 28px;border-bottom:1px solid #eee;font-size:14px;text-align:left}th{background:#fafafa;text-transform:uppercase;letter-spacing:.15em;font-size:11px}.t{padding:18px 28px;display:flex;justify-content:space-between;background:#fafafa;font-weight:700}.f{padding:18px 28px;font-size:12px;color:#666;text-align:center}</style></head><body><div class="w"><div class="h">VELOCITY · INVOICE</div><div class="m"><div class="r"><span>Invoice #</span><strong>${orderId}</strong></div><div class="r"><span>Date</span><span>${date}</span></div><div class="r"><span>Customer</span><span>${user?.email ?? "Guest"}</span></div></div><table><thead><tr><th>Item</th><th>Size</th><th style="text-align:right">Price</th></tr></thead><tbody><tr><td>${p.title} (+${points} pts)</td><td>${selectedSize.label}</td><td style="text-align:right">${selectedSize.price.toLocaleString("en-IN")} BDT</td></tr></tbody></table><div class="t"><span>Total</span><span>${selectedSize.price.toLocaleString("en-IN")} BDT</span></div><div class="f">Thank you — Designed &amp; Crafted in Bangladesh<br/>business.abdulhyetamim@gmail.com · +880 1814-080377</div></div></body></html>`;
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `velocity-invoice-${orderId}.html`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   async function addToCart() {
     setAdding(true);
@@ -167,6 +198,22 @@ function ProductPage() {
           pointsEarned: points,
         },
       }).catch((e) => console.warn("Excel sync failed:", e));
+      // Fire-and-forget Resend order confirmation (only if we have an email).
+      if (user?.email) {
+        sendEmail({
+          data: {
+            orderId,
+            toEmail: user.email,
+            toName: user.displayName ?? undefined,
+            productTitle: p.title,
+            productImage: p.image,
+            size: selectedSize.label,
+            price: selectedSize.price,
+            pointsEarned: points,
+          },
+        }).catch((e) => console.warn("Email send failed:", e));
+      }
+      setLastOrderId(orderId);
       setAdded(true);
       setTimeout(() => setAdded(false), 2500);
     } finally {
@@ -196,7 +243,7 @@ function ProductPage() {
                 <ambientLight intensity={0.6} />
                 <spotLight position={[4, 5, 5]} intensity={45} angle={0.5} penumbra={1} color="#ffffff" />
                 <spotLight position={[-4, -2, 3]} intensity={25} angle={0.6} penumbra={1} color="#B366FF" />
-                <FramedPoster imageUrl={p.image} />
+                <FramedPoster key={selectedSize.id} imageUrl={p.image} orientation={selectedSize.orientation} framed={selectedSize.framed} />
                 <Environment preset="city" />
                 <OrbitControls enableZoom enablePan={false} minPolarAngle={Math.PI / 3} maxPolarAngle={(2 * Math.PI) / 3} />
               </Suspense>
@@ -244,7 +291,7 @@ function ProductPage() {
               <div className="mt-8 flex items-end gap-6">
                 <div className="font-display text-5xl">{bdt(selectedSize.price)}</div>
                 <div className="pb-2 text-xs text-muted-foreground tracking-widest">
-                  Free shipping over ৳3,000 · Earn {Math.floor(selectedSize.price / 100) * 10} pts
+                  Free shipping over 3,000 BDT · Earn {Math.floor(selectedSize.price / 100) * 10} pts
                 </div>
               </div>
 
@@ -269,6 +316,14 @@ function ProductPage() {
                   <Heart className="size-4" fill={wishlist.has(p.id) ? "currentColor" : "none"} />
                 </button>
               </div>
+              {lastOrderId && (
+                <button
+                  onClick={() => downloadInvoice(lastOrderId)}
+                  className="mt-4 inline-flex items-center gap-2 text-xs tracking-[0.3em] uppercase text-[var(--violet-glow)] hover:underline"
+                >
+                  <Download className="size-3" /> Download invoice · #{lastOrderId.slice(-6)}
+                </button>
+              )}
               {user && profile && (
                 <div className="mt-3 text-xs text-muted-foreground tracking-widest">
                   Your loyalty balance: <span className="text-[var(--violet-glow)]">{profile.loyaltyPoints} pts</span>

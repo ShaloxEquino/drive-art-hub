@@ -44,9 +44,10 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/5">
-        <div className="mx-auto max-w-[1600px] px-6 lg:px-12 py-6 flex flex-wrap items-center gap-3 justify-between text-xs text-muted-foreground">
-          <span>© {new Date().getFullYear()} Velocity Posters. All rights reserved.</span>
-          <span className="tracking-[0.3em] uppercase">Drive Art · Own Speed</span>
+        <div className="mx-auto max-w-[1600px] px-6 lg:px-12 py-6 grid grid-cols-1 md:grid-cols-3 gap-3 items-center text-xs text-muted-foreground">
+          <span className="md:justify-self-start text-center md:text-left">© {new Date().getFullYear()} Velocity Posters. All rights reserved.</span>
+          <span className="md:justify-self-center text-center tracking-[0.3em] uppercase text-[var(--violet-glow)]">Designed &amp; Crafted in Bangladesh</span>
+          <span className="md:justify-self-end text-center md:text-right tracking-[0.3em] uppercase">Drive Art · Own Speed</span>
         </div>
       </div>
     </footer>

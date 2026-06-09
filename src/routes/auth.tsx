@@ -51,7 +51,7 @@ function AuthPage() {
         </h1>
         <p className="mt-3 text-sm text-muted-foreground">
           {mode === "signup"
-            ? "Get 50 loyalty points as a welcome bonus, then earn 10 points per ৳100 spent."
+            ? "Get 50 loyalty points as a welcome bonus, then earn 10 points per 100 BDT spent."
             : "Pick up where you left off and check your loyalty balance."}
         </p>
 
