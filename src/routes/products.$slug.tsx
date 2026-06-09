@@ -145,6 +145,22 @@ function ProductPage() {
   const rel = related.length >= 3 ? related : moreRelated;
 
   const syncOrder = useServerFn(syncOrderToExcel);
+  const sendEmail = useServerFn(sendOrderConfirmation);
+  const [lastOrderId, setLastOrderId] = useState<string | null>(null);
+
+  function downloadInvoice(orderId: string) {
+    const date = new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" });
+    const points = Math.floor(selectedSize.price / 100) * 10;
+    const html = `<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${orderId}</title>
+<style>body{font-family:Arial;background:#fff;color:#111;padding:32px}.w{max-width:640px;margin:0 auto;border:1px solid #eee;border-radius:12px;overflow:hidden}.h{background:#0f0f12;color:#fff;padding:24px 28px;letter-spacing:.3em}.m{padding:20px 28px;border-bottom:1px solid #eee;font-size:13px}.r{display:flex;justify-content:space-between;padding:4px 0}table{width:100%;border-collapse:collapse}th,td{padding:14px 28px;border-bottom:1px solid #eee;font-size:14px;text-align:left}th{background:#fafafa;text-transform:uppercase;letter-spacing:.15em;font-size:11px}.t{padding:18px 28px;display:flex;justify-content:space-between;background:#fafafa;font-weight:700}.f{padding:18px 28px;font-size:12px;color:#666;text-align:center}</style></head><body><div class="w"><div class="h">VELOCITY · INVOICE</div><div class="m"><div class="r"><span>Invoice #</span><strong>${orderId}</strong></div><div class="r"><span>Date</span><span>${date}</span></div><div class="r"><span>Customer</span><span>${user?.email ?? "Guest"}</span></div></div><table><thead><tr><th>Item</th><th>Size</th><th style="text-align:right">Price</th></tr></thead><tbody><tr><td>${p.title} (+${points} pts)</td><td>${selectedSize.label}</td><td style="text-align:right">${selectedSize.price.toLocaleString("en-IN")} BDT</td></tr></tbody></table><div class="t"><span>Total</span><span>${selectedSize.price.toLocaleString("en-IN")} BDT</span></div><div class="f">Thank you — Designed &amp; Crafted in Bangladesh<br/>business.abdulhyetamim@gmail.com · +880 1814-080377</div></div></body></html>`;
+    const blob = new Blob([html], { type: "text/html" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `velocity-invoice-${orderId}.html`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
 
   async function addToCart() {
     setAdding(true);
@@ -182,6 +198,22 @@ function ProductPage() {
           pointsEarned: points,
         },
       }).catch((e) => console.warn("Excel sync failed:", e));
+      // Fire-and-forget Resend order confirmation (only if we have an email).
+      if (user?.email) {
+        sendEmail({
+          data: {
+            orderId,
+            toEmail: user.email,
+            toName: user.displayName ?? undefined,
+            productTitle: p.title,
+            productImage: p.image,
+            size: selectedSize.label,
+            price: selectedSize.price,
+            pointsEarned: points,
+          },
+        }).catch((e) => console.warn("Email send failed:", e));
+      }
+      setLastOrderId(orderId);
       setAdded(true);
       setTimeout(() => setAdded(false), 2500);
     } finally {
