@@ -211,7 +211,7 @@ function ProductPage() {
                 <ambientLight intensity={0.6} />
                 <spotLight position={[4, 5, 5]} intensity={45} angle={0.5} penumbra={1} color="#ffffff" />
                 <spotLight position={[-4, -2, 3]} intensity={25} angle={0.6} penumbra={1} color="#B366FF" />
-                <FramedPoster imageUrl={p.image} />
+                <FramedPoster key={selectedSize.id} imageUrl={p.image} orientation={selectedSize.orientation} framed={selectedSize.framed} />
                 <Environment preset="city" />
                 <OrbitControls enableZoom enablePan={false} minPolarAngle={Math.PI / 3} maxPolarAngle={(2 * Math.PI) / 3} />
               </Suspense>
