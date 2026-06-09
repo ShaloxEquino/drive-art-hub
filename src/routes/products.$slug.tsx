@@ -316,6 +316,14 @@ function ProductPage() {
                   <Heart className="size-4" fill={wishlist.has(p.id) ? "currentColor" : "none"} />
                 </button>
               </div>
+              {lastOrderId && (
+                <button
+                  onClick={() => downloadInvoice(lastOrderId)}
+                  className="mt-4 inline-flex items-center gap-2 text-xs tracking-[0.3em] uppercase text-[var(--violet-glow)] hover:underline"
+                >
+                  <Download className="size-3" /> Download invoice · #{lastOrderId.slice(-6)}
+                </button>
+              )}
               {user && profile && (
                 <div className="mt-3 text-xs text-muted-foreground tracking-widest">
                   Your loyalty balance: <span className="text-[var(--violet-glow)]">{profile.loyaltyPoints} pts</span>
