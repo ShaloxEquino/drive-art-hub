@@ -129,31 +129,44 @@ function ProductPage() {
   const moreRelated = products.filter((x) => x.id !== p.id).slice(0, 4);
   const rel = related.length >= 3 ? related : moreRelated;
 
+  const syncOrder = useServerFn(syncOrderToExcel);
+
   async function addToCart() {
     setAdding(true);
     try {
+      const points = Math.floor(selectedSize.price / 100) * 10;
+      let orderId = `local-${Date.now()}`;
       if (user) {
-        // earn 10 points per ৳100 spent
-        const points = Math.floor(selectedSize.price / 100) * 10;
         const { db } = getFirebase();
         await updateDoc(doc(db, "users", user.uid), { loyaltyPoints: increment(points) });
-        // log order intent for later Excel sync
-        await import("firebase/firestore").then(({ addDoc, collection, serverTimestamp }) =>
-          addDoc(collection(db, "orders"), {
-            userId: user.uid,
-            userEmail: user.email,
-            productId: p.id,
-            productTitle: p.title,
-            size: selectedSize.id,
-            sizeLabel: selectedSize.label,
-            price: selectedSize.price,
-            currency: "BDT",
-            pointsEarned: points,
-            status: "cart",
-            createdAt: serverTimestamp(),
-          }),
-        );
+        const { addDoc, collection, serverTimestamp } = await import("firebase/firestore");
+        const docRef = await addDoc(collection(db, "orders"), {
+          userId: user.uid,
+          userEmail: user.email,
+          productId: p.id,
+          productTitle: p.title,
+          size: selectedSize.id,
+          sizeLabel: selectedSize.label,
+          price: selectedSize.price,
+          currency: "BDT",
+          pointsEarned: points,
+          status: "cart",
+          createdAt: serverTimestamp(),
+        });
+        orderId = docRef.id;
       }
+      // Fire-and-forget Excel sync; do not block UI on it.
+      syncOrder({
+        data: {
+          orderId,
+          userEmail: user?.email ?? "guest@velocity",
+          productId: p.id,
+          productTitle: p.title,
+          size: selectedSize.id,
+          price: selectedSize.price,
+          pointsEarned: points,
+        },
+      }).catch((e) => console.warn("Excel sync failed:", e));
       setAdded(true);
       setTimeout(() => setAdded(false), 2500);
     } finally {
