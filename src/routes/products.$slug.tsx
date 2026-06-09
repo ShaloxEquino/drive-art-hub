@@ -12,6 +12,8 @@ import { RatingForm } from "@/components/site/RatingForm";
 import { useAuth } from "@/lib/auth-context";
 import { doc, increment, updateDoc } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
+import { useServerFn } from "@tanstack/react-start";
+import { syncOrderToExcel } from "@/lib/excel-sync.functions";
 
 export const Route = createFileRoute("/products/$slug")({
   loader: ({ params }) => {
