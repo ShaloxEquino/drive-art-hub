@@ -291,7 +291,7 @@ function ProductPage() {
               <div className="mt-8 flex items-end gap-6">
                 <div className="font-display text-5xl">{bdt(selectedSize.price)}</div>
                 <div className="pb-2 text-xs text-muted-foreground tracking-widest">
-                  Free shipping over ৳3,000 · Earn {Math.floor(selectedSize.price / 100) * 10} pts
+                  Free shipping over 3,000 BDT · Earn {Math.floor(selectedSize.price / 100) * 10} pts
                 </div>
               </div>
 
