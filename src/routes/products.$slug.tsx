@@ -307,10 +307,33 @@ function ProductPage() {
                 </div>
               </div>
 
-              <div className="mt-8 flex items-end gap-6">
-                <div className="font-display text-5xl">{bdt(selectedSize.price)}</div>
+              <div className="mt-6 flex items-center gap-4">
+                <div className="text-xs tracking-[0.3em] uppercase text-muted-foreground">Quantity</div>
+                <div className="inline-flex items-center rounded-full border border-white/10 overflow-hidden">
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.max(1, q - 1))}
+                    className="px-4 py-2 hover:bg-white/5 transition text-lg"
+                    aria-label="Decrease quantity"
+                  >
+                    −
+                  </button>
+                  <div className="w-10 text-center font-display">{qty}</div>
+                  <button
+                    type="button"
+                    onClick={() => setQty((q) => Math.min(20, q + 1))}
+                    className="px-4 py-2 hover:bg-white/5 transition text-lg"
+                    aria-label="Increase quantity"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+
+              <div className="mt-6 flex items-end gap-6">
+                <div className="font-display text-5xl">{bdt(selectedSize.price * qty)}</div>
                 <div className="pb-2 text-xs text-muted-foreground tracking-widest">
-                  Free shipping over 3,000 BDT · Earn {Math.floor(selectedSize.price / 100) * 10} pts
+                  Incl. 5% VAT · Free shipping over 3,000 BDT · Earn {Math.floor((selectedSize.price * qty) / 100) * 10} pts
                 </div>
               </div>
 
