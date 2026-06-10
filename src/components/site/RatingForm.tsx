@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Star } from "lucide-react";
+import { motion } from "framer-motion";
 import { addDoc, collection, serverTimestamp } from "firebase/firestore";
 import { getFirebase } from "@/lib/firebase";
 import { useAuth } from "@/lib/auth-context";
