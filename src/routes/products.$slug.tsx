@@ -82,6 +82,8 @@ function FramedPoster({
   const tex = useLoader(THREE.TextureLoader, imageUrl);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 8;
+  tex.wrapS = THREE.ClampToEdgeWrapping;
+  tex.wrapT = THREE.ClampToEdgeWrapping;
   const grp = useRef<THREE.Group>(null!);
   useFrame((state) => {
     const t = state.clock.elapsedTime;
@@ -89,7 +91,7 @@ function FramedPoster({
     grp.current.rotation.x = Math.sin(t * 0.3) * 0.05;
   });
 
-  // Aspect strictly determined by the chosen size, not the source texture.
+  // Frame aspect determined by chosen size.
   const portraitAspect = 12 / 18; // small/medium
   const landscapeAspect = 36 / 24; // large
   const isPortrait = orientation === "portrait";
@@ -97,6 +99,24 @@ function FramedPoster({
   const w = isPortrait ? h * portraitAspect : h * landscapeAspect;
   const frameThickness = framed ? 0.18 : 0.04;
   const matInset = framed ? 0.06 : 0.02;
+
+  // Object-fit: cover — keep the image's natural aspect, crop what overflows.
+  // Use the texture's own image dimensions when available; fall back to 1:1.
+  const img = tex.image as { width?: number; height?: number } | undefined;
+  const imgAspect = img?.width && img?.height ? img.width / img.height : 1;
+  const frameAspect = w / h;
+  if (imgAspect > frameAspect) {
+    // image wider than frame → crop sides
+    const r = frameAspect / imgAspect;
+    tex.repeat.set(r, 1);
+    tex.offset.set((1 - r) / 2, 0);
+  } else {
+    // image taller than frame → crop top/bottom
+    const r = imgAspect / frameAspect;
+    tex.repeat.set(1, r);
+    tex.offset.set(0, (1 - r) / 2);
+  }
+  tex.needsUpdate = true;
 
   return (
     <group ref={grp}>

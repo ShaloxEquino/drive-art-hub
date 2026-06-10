@@ -7,6 +7,9 @@ import { useWishlist } from "@/lib/store";
 import { bdt, SIZES } from "@/lib/currency";
 
 export const Route = createFileRoute("/shop")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    q: typeof search.q === "string" ? search.q : undefined,
+  }),
   head: () => ({
     meta: [
       { title: "Shop — Velocity Posters" },
@@ -39,9 +42,10 @@ const styles = ["All", ...Array.from(new Set(products.map((p) => p.style)))];
 const sorts = ["Newest", "Price: Low → High", "Price: High → Low", "Popular"] as const;
 
 function ShopPage() {
+  const { q: urlQ } = Route.useSearch();
   const [brand, setBrand] = useState("All");
   const [style, setStyle] = useState("All");
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(urlQ ?? "");
   const [sort, setSort] = useState<(typeof sorts)[number]>("Newest");
   const wishlist = useWishlist();
 
