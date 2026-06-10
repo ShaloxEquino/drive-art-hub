@@ -337,7 +337,7 @@ function ProductPage() {
               </div>
               {lastOrderId && (
                 <button
-                  onClick={() => downloadInvoice(lastOrderId)}
+                  onClick={() => downloadInvoice(lastOrderId, { qty, sizeId })}
                   className="mt-4 inline-flex items-center gap-2 text-xs tracking-[0.3em] uppercase text-[var(--violet-glow)] hover:underline"
                 >
                   <Download className="size-3" /> Download invoice · #{lastOrderId.slice(-6)}
