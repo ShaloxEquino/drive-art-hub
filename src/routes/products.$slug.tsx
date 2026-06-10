@@ -137,6 +137,7 @@ function ProductPage() {
   const { user, profile } = useAuth();
   const [tab, setTab] = useState<"desc" | "specs" | "faq">("desc");
   const [sizeId, setSizeId] = useState<SizeId>("medium");
+  const [qty, setQty] = useState(1);
   const [adding, setAdding] = useState(false);
   const [added, setAdded] = useState(false);
   const selectedSize = SIZES.find((s) => s.id === sizeId)!;
@@ -148,11 +149,20 @@ function ProductPage() {
   const sendEmail = useServerFn(sendOrderConfirmation);
   const [lastOrderId, setLastOrderId] = useState<string | null>(null);
 
-  function downloadInvoice(orderId: string) {
+  const TAX_RATE = 0.05;
+  const fmtBdt = (n: number) => `${Math.round(n).toLocaleString("en-IN")} BDT`;
+
+  function downloadInvoice(orderId: string, snapshot: { qty: number; sizeId: SizeId }) {
+    const size = SIZES.find((s) => s.id === snapshot.sizeId)!;
     const date = new Date().toLocaleString("en-GB", { timeZone: "Asia/Dhaka" });
-    const points = Math.floor(selectedSize.price / 100) * 10;
+    const unit = size.price;
+    const subtotal = unit * snapshot.qty;
+    const tax = subtotal * TAX_RATE;
+    const shipping = subtotal >= 3000 ? 0 : 0;
+    const total = subtotal + tax + shipping;
+    const points = Math.floor(subtotal / 100) * 10;
     const html = `<!doctype html><html><head><meta charset="utf-8"><title>Invoice ${orderId}</title>
-<style>body{font-family:Arial;background:#fff;color:#111;padding:32px}.w{max-width:640px;margin:0 auto;border:1px solid #eee;border-radius:12px;overflow:hidden}.h{background:#0f0f12;color:#fff;padding:24px 28px;letter-spacing:.3em}.m{padding:20px 28px;border-bottom:1px solid #eee;font-size:13px}.r{display:flex;justify-content:space-between;padding:4px 0}table{width:100%;border-collapse:collapse}th,td{padding:14px 28px;border-bottom:1px solid #eee;font-size:14px;text-align:left}th{background:#fafafa;text-transform:uppercase;letter-spacing:.15em;font-size:11px}.t{padding:18px 28px;display:flex;justify-content:space-between;background:#fafafa;font-weight:700}.f{padding:18px 28px;font-size:12px;color:#666;text-align:center}</style></head><body><div class="w"><div class="h">VELOCITY · INVOICE</div><div class="m"><div class="r"><span>Invoice #</span><strong>${orderId}</strong></div><div class="r"><span>Date</span><span>${date}</span></div><div class="r"><span>Customer</span><span>${user?.email ?? "Guest"}</span></div></div><table><thead><tr><th>Item</th><th>Size</th><th style="text-align:right">Price</th></tr></thead><tbody><tr><td>${p.title} (+${points} pts)</td><td>${selectedSize.label}</td><td style="text-align:right">${selectedSize.price.toLocaleString("en-IN")} BDT</td></tr></tbody></table><div class="t"><span>Total</span><span>${selectedSize.price.toLocaleString("en-IN")} BDT</span></div><div class="f">Thank you — Designed &amp; Crafted in Bangladesh<br/>business.abdulhyetamim@gmail.com · +880 1814-080377</div></div></body></html>`;
+<style>body{font-family:Arial;background:#fff;color:#111;padding:32px}.w{max-width:680px;margin:0 auto;border:1px solid #eee;border-radius:12px;overflow:hidden}.h{background:#0f0f12;color:#fff;padding:24px 28px;letter-spacing:.3em}.m{padding:20px 28px;border-bottom:1px solid #eee;font-size:13px}.r{display:flex;justify-content:space-between;padding:4px 0}table{width:100%;border-collapse:collapse}th,td{padding:14px 28px;border-bottom:1px solid #eee;font-size:14px;text-align:left;vertical-align:top}th{background:#fafafa;text-transform:uppercase;letter-spacing:.15em;font-size:11px}.tt{padding:8px 28px 18px;background:#fafafa}.tt .r{padding:6px 0}.g{font-weight:700;font-size:17px;border-top:1px solid #e5e5e5;margin-top:8px;padding-top:12px}.f{padding:18px 28px;font-size:12px;color:#666;text-align:center}.tag{display:inline-block;background:#f3f3f3;padding:2px 8px;border-radius:999px;font-size:11px;text-transform:uppercase;letter-spacing:.12em}</style></head><body><div class="w"><div class="h">VELOCITY · INVOICE</div><div class="m"><div class="r"><span>Order #</span><strong>${orderId}</strong></div><div class="r"><span>Date</span><span>${date}</span></div><div class="r"><span>Customer</span><span>${user?.email ?? "Guest"}</span></div></div><table><thead><tr><th>Item</th><th>Size</th><th style="text-align:center">Qty</th><th style="text-align:right">Unit</th><th style="text-align:right">Amount</th></tr></thead><tbody><tr><td><strong>${p.title}</strong><div style="margin-top:6px"><span class="tag">${size.orientation}</span></div></td><td>${size.label}</td><td style="text-align:center">${snapshot.qty}</td><td style="text-align:right">${fmtBdt(unit)}</td><td style="text-align:right">${fmtBdt(subtotal)}</td></tr></tbody></table><div class="tt"><div class="r"><span>Subtotal</span><span>${fmtBdt(subtotal)}</span></div><div class="r"><span>VAT (${Math.round(TAX_RATE * 100)}%)</span><span>${fmtBdt(tax)}</span></div><div class="r"><span>Shipping</span><span>${subtotal >= 3000 ? "Free" : fmtBdt(0)}</span></div><div class="r g"><span>Total (BDT)</span><span>${fmtBdt(total)}</span></div><div class="r" style="color:#5b2bd9;margin-top:6px"><span>Loyalty earned</span><span>+${points} pts</span></div></div><div class="f">Thank you — Designed &amp; Crafted in Bangladesh<br/>business.abdulhyetamim@gmail.com · +880 1814-080377</div></div></body></html>`;
     const blob = new Blob([html], { type: "text/html" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
@@ -165,7 +175,9 @@ function ProductPage() {
   async function addToCart() {
     setAdding(true);
     try {
-      const points = Math.floor(selectedSize.price / 100) * 10;
+      const unit = selectedSize.price;
+      const subtotal = unit * qty;
+      const points = Math.floor(subtotal / 100) * 10;
       let orderId = `local-${Date.now()}`;
       if (user) {
         const { db } = getFirebase();
@@ -178,7 +190,10 @@ function ProductPage() {
           productTitle: p.title,
           size: selectedSize.id,
           sizeLabel: selectedSize.label,
-          price: selectedSize.price,
+          orientation: selectedSize.orientation,
+          quantity: qty,
+          unitPrice: unit,
+          price: subtotal,
           currency: "BDT",
           pointsEarned: points,
           status: "cart",
@@ -186,19 +201,17 @@ function ProductPage() {
         });
         orderId = docRef.id;
       }
-      // Fire-and-forget Excel sync; do not block UI on it.
       syncOrder({
         data: {
           orderId,
           userEmail: user?.email ?? "guest@velocity",
           productId: p.id,
           productTitle: p.title,
-          size: selectedSize.id,
-          price: selectedSize.price,
+          size: `${selectedSize.id} x${qty}`,
+          price: subtotal,
           pointsEarned: points,
         },
       }).catch((e) => console.warn("Excel sync failed:", e));
-      // Fire-and-forget Resend order confirmation (only if we have an email).
       if (user?.email) {
         sendEmail({
           data: {
@@ -208,12 +221,18 @@ function ProductPage() {
             productTitle: p.title,
             productImage: p.image,
             size: selectedSize.label,
-            price: selectedSize.price,
+            orientation: selectedSize.orientation,
+            quantity: qty,
+            unitPrice: unit,
+            price: subtotal,
+            taxRate: TAX_RATE,
             pointsEarned: points,
           },
         }).catch((e) => console.warn("Email send failed:", e));
       }
       setLastOrderId(orderId);
+      // auto-download invoice immediately on successful add
+      downloadInvoice(orderId, { qty, sizeId });
       setAdded(true);
       setTimeout(() => setAdded(false), 2500);
     } finally {
