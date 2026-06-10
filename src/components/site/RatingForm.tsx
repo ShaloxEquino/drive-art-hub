@@ -79,11 +79,46 @@ export function RatingForm({ productId, productTitle }: { productId?: string; pr
 
   if (done) {
     return (
-      <div className="glass-strong rounded-2xl p-6 text-center">
-        <div className="text-[var(--violet-glow)] text-2xl">★</div>
-        <div className="mt-2 font-display text-xl">Thank you</div>
-        <div className="text-xs text-muted-foreground mt-1">Your feedback was recorded.</div>
-      </div>
+      <motion.div
+        initial={{ opacity: 0, y: 12, scale: 0.96 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+        className="glass-strong rounded-2xl p-8 text-center overflow-hidden relative"
+      >
+        <motion.div
+          aria-hidden
+          initial={{ opacity: 0, scale: 0.6 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ delay: 0.15, duration: 0.6, ease: "easeOut" }}
+          className="text-[var(--violet-glow)] text-4xl"
+        >
+          ★
+        </motion.div>
+        <motion.div
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.3, duration: 0.6 }}
+          className="font-display text-2xl mt-3 leading-tight"
+        >
+          Thank you for your feedback.
+        </motion.div>
+        <motion.p
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.5, duration: 0.7 }}
+          className="text-sm text-muted-foreground mt-3 max-w-sm mx-auto leading-relaxed"
+        >
+          We&apos;re always working to improve the service we provide and ensure the best
+          possible experience for our customers.
+        </motion.p>
+        <motion.div
+          aria-hidden
+          initial={{ scaleX: 0 }}
+          animate={{ scaleX: 1 }}
+          transition={{ delay: 0.4, duration: 1.1, ease: "easeOut" }}
+          className="mt-5 h-px bg-gradient-to-r from-transparent via-[var(--violet-glow)] to-transparent origin-left"
+        />
+      </motion.div>
     );
   }
 
