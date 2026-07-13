@@ -35,6 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (typeof window === "undefined") return;
     const { auth } = getFirebase();
+    // Complete any pending redirect sign-in (used as fallback when popups are blocked)
+    getRedirectResult(auth).catch((e) => console.warn("Google redirect sign-in:", e?.code || e));
     const unsub = onAuthStateChanged(auth, (u) => {
       setUser(u);
       setLoading(false);
