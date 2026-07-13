@@ -10,8 +10,20 @@ import {
   signOut as fbSignOut,
   type User,
 } from "firebase/auth";
-import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, onSnapshot, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { getFirebase } from "./firebase";
+import { sendWelcomeEmail } from "./welcome-email.functions";
+
+async function fireWelcomeEmail(uid: string, email: string | null, displayName: string | null) {
+  if (!email) return;
+  try {
+    const { db } = getFirebase();
+    await sendWelcomeEmail({ data: { toEmail: email, toName: displayName ?? undefined } });
+    await updateDoc(doc(db, "users", uid), { welcomeEmailSent: true, welcomeEmailSentAt: serverTimestamp() });
+  } catch (e) {
+    console.warn("Welcome email failed (non-blocking):", e);
+  }
+}
 
 type Profile = { uid: string; email: string | null; displayName: string | null; loyaltyPoints: number };
 
