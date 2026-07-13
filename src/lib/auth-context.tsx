@@ -10,8 +10,20 @@ import {
   signOut as fbSignOut,
   type User,
 } from "firebase/auth";
-import { doc, getDoc, onSnapshot, setDoc, serverTimestamp } from "firebase/firestore";
+import { doc, getDoc, onSnapshot, setDoc, updateDoc, serverTimestamp } from "firebase/firestore";
 import { getFirebase } from "./firebase";
+import { sendWelcomeEmail } from "./welcome-email.functions";
+
+async function fireWelcomeEmail(uid: string, email: string | null, displayName: string | null) {
+  if (!email) return;
+  try {
+    const { db } = getFirebase();
+    await sendWelcomeEmail({ data: { toEmail: email, toName: displayName ?? undefined } });
+    await updateDoc(doc(db, "users", uid), { welcomeEmailSent: true, welcomeEmailSentAt: serverTimestamp() });
+  } catch (e) {
+    console.warn("Welcome email failed (non-blocking):", e);
+  }
+}
 
 type Profile = { uid: string; email: string | null; displayName: string | null; loyaltyPoints: number };
 
@@ -52,14 +64,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { db } = getFirebase();
     const ref = doc(db, "users", user.uid);
     // ensure profile exists
-    getDoc(ref).then((snap) => {
+    getDoc(ref).then(async (snap) => {
       if (!snap.exists()) {
-        setDoc(ref, {
+        await setDoc(ref, {
           email: user.email,
           displayName: user.displayName,
           loyaltyPoints: 50, // welcome bonus
+          welcomeEmailSent: false,
           createdAt: serverTimestamp(),
         });
+        // First-time account (email/password OR first Google sign-in) → send welcome once.
+        fireWelcomeEmail(user.uid, user.email, user.displayName);
+      } else if (snap.data()?.welcomeEmailSent !== true) {
+        // Backfill for accounts created before this feature existed.
+        fireWelcomeEmail(user.uid, user.email, user.displayName);
       }
     });
     const unsub = onSnapshot(ref, (snap) => {
