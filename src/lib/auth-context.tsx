@@ -64,14 +64,20 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const { db } = getFirebase();
     const ref = doc(db, "users", user.uid);
     // ensure profile exists
-    getDoc(ref).then((snap) => {
+    getDoc(ref).then(async (snap) => {
       if (!snap.exists()) {
-        setDoc(ref, {
+        await setDoc(ref, {
           email: user.email,
           displayName: user.displayName,
           loyaltyPoints: 50, // welcome bonus
+          welcomeEmailSent: false,
           createdAt: serverTimestamp(),
         });
+        // First-time account (email/password OR first Google sign-in) → send welcome once.
+        fireWelcomeEmail(user.uid, user.email, user.displayName);
+      } else if (snap.data()?.welcomeEmailSent !== true) {
+        // Backfill for accounts created before this feature existed.
+        fireWelcomeEmail(user.uid, user.email, user.displayName);
       }
     });
     const unsub = onSnapshot(ref, (snap) => {
