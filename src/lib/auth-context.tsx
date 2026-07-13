@@ -90,7 +90,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     async signInGoogle() {
       const { auth } = getFirebase();
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      const provider = new GoogleAuthProvider();
+      provider.setCustomParameters({ prompt: "select_account" });
+      try {
+        await signInWithPopup(auth, provider);
+      } catch (e: unknown) {
+        const code = (e as { code?: string })?.code || "";
+        // In iframes (Lovable preview) popups are often blocked or closed by the parent.
+        // Fall back to full-page redirect, which always works.
+        if (
+          code === "auth/popup-blocked" ||
+          code === "auth/popup-closed-by-user" ||
+          code === "auth/cancelled-popup-request" ||
+          code === "auth/operation-not-supported-in-this-environment" ||
+          code === "auth/internal-error"
+        ) {
+          await signInWithRedirect(auth, provider);
+          return;
+        }
+        if (code === "auth/unauthorized-domain") {
+          throw new Error(
+            "This domain isn't authorized in Firebase. Add it under Firebase Console → Authentication → Settings → Authorized domains: " +
+              window.location.hostname
+          );
+        }
+        throw e;
+      }
     },
     async signOut() {
       const { auth } = getFirebase();
